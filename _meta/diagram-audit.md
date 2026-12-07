@@ -101,7 +101,7 @@ Five new diagrams for arguments the text makes without a figure were placed: McG
 ## Findings beyond text drift
 
 - **Invalid loops** (declared loop is not a closed path, or its R/B type does not match its negative-edge parity). Fixed where the figure was revised: 2.5, 5.5, 8.1, 8.3. Still present in held (class c) figures: 9.6 R2 (parity), X.4 R1 (parity), X.6 B1 (not closed); and in Appendix B figures 02 (not closed) and 03 (parity), which were out of scope. `_meta/tools/validate-graphs.py` checks this for every graph.
-- **The shipped SVGs are rendered in the engine's "both" view** (latent nodes and the identifiability badge always visible) whatever the JSON's `fmt` says. That is now documented in `_meta/tools/render-diagram.mjs`.
+- **The shipped SVGs are rendered in the engine's "both" view** (latent nodes and the identifiability badge always visible) whatever the JSON's `fmt` says. That was documented in `_meta/tools/render-diagram.mjs`, since replaced by `render-figures.mjs` (greyscale, redrawn 2026-12; see `_meta/diagram-conventions.md`).
 - **Stale artefacts:** the `*-capture.png` viewer screenshots of the 16 revised figures were not regenerated (nothing references them). The Appendix A figure `appA-03-attractor-basin-fork.svg` no longer matches its JSON (not touched; out of scope). Ch08 figure 8.6's SVG was older than its JSON; now regenerated.
 - **Stale domain.** Resolved: `systemsofintelligence.com` and `someone@systemsofintelligence.com` were replaced by `knowware.systems` and `hello@knowware.systems` in the book text (manuscript PR #1, 2026-10-20). The only remaining mention is a commit identity in `.github/workflows/annotate.yml`.
 - **`chapter-NN-with-figures.md` preview files** (insertion pass from the original plan) were not regenerated and still embed figures at the old positions, including the held ones.
@@ -109,7 +109,7 @@ Five new diagrams for arguments the text makes without a figure were placed: McG
 
 ## Tools added (`_meta/tools/`)
 
-- `render-diagram.mjs` renders graph JSON to the book's SVG, byte-for-byte what `arc_engine.jsx` `DiagramSVG` draws (61 of 63 shipped SVGs reproduce exactly; `--check` lists any that drift).
+- `render-diagram.mjs` (retired; superseded by `render-figures.mjs`) rendered graph JSON to the book's SVG, byte-for-byte what `arc_engine.jsx` `DiagramSVG` draws (61 of 63 shipped SVGs reproduce exactly; `--check` lists any that drift).
 - `validate-graphs.py` flags loops that are not closed paths or whose type disagrees with the negative-edge parity, and over-long labels.
 - `_meta/viewer/build-data.sh` no longer hard-codes a path on another machine; `chapters-data.js` was regenerated.
 
