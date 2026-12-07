@@ -44,24 +44,33 @@ Each diagram is a `.json` file under `chapters/chNN/diagrams/graph/NN-slug.json`
 }
 ```
 
-## Visual rules (from arc_engine)
+## Visual rules (render-figures.mjs)
 
-| Element | Rule |
-|---|---|
-| **Node shape** | Circle, radius 33px, dashed outer ring |
-| **Latent node** | Dashed gray ellipse (rx=40, ry=22), uppercase + "latent" tag below |
-| **Node colors (by category)** | driver `#0c3a6a` · outcome `#e8722a` · mediator `#3a1a6a` · feedback `#1a5a32` · latent `#9a9a9a` |
-| **Label font** | `Barlow Condensed`, 10px, 700 weight, UPPERCASE, letterSpacing 0.05em |
-| **Label wrap** | ~10 chars per line, centered |
-| **Edge curve** | Quadratic Bézier, control point offset 18px perpendicular (40px for confounding) |
-| **Positive edge** | Solid green `#1a5a32`, filled green arrow |
-| **Negative edge** | Solid red `#7a1a1a`, filled red arrow |
-| **Confounding edge** | Gray dashed `(4,3)`, 50% opacity, bidirected — only rendered in `dag`/`both` |
-| **Polarity badge** | Square box on curve midpoint, monospace 11px bold, `+` or `−` |
-| **Delay marks** | Two short perpendicular ticks `||` on the arrow midpath when `has_delay: true` |
-| **Loop badge** | Dashed ellipse around centroid + R/B label. R = green `#1a5a32`, B = orange `#b85a1a` |
-| **Layout** | Auto-circular: visible nodes on `r = min(w,h)*0.27`; latent on `r = min(w,h)*0.42`, offset π/5 |
-| **Canvas** | Default 800 × 600 |
+The book is printed in greyscale, so **nothing relies on colour**: the print figure carries every distinction in shape, fill and line style. The screen (site) version adds colour on top of the same shapes.
+
+| Element | Print (greyscale) | Screen (site) |
+|---|---|---|
+| **Driver node** | Open circle | Blue ring |
+| **Mediator node** | Double ring | Purple ring |
+| **Outcome node** | Solid dark circle, white label | Orange ring |
+| **Feedback node** | Grey-filled circle | Green ring |
+| **Latent node** | Dashed ellipse, small LATENT tag | Same, grey |
+| **Positive link** | Solid line, open `+` badge | Green |
+| **Negative link** | Solid line, solid `−` badge | Red |
+| **Hidden influence** (confounding) | Dashed grey line from a latent node | Same |
+| **Delay** | Two short ticks across the line | Same |
+| **Reinforcing loop** | Open `R1` pill inside the loop | Green |
+| **Balancing loop** | Solid `B1` pill inside the loop | Red |
+
+Geometry (all in a 520-unit-wide design box, 1 unit = 1 CSS px in the site's figure column; the box widens only when a layout needs it):
+
+- Nodes sit on a circle, ordered to minimise crossing links. Node radius is uniform within a figure (30 to 46), sized so the longest label fits.
+- Labels: Barlow Condensed Bold, uppercase, 10.5–11.5 px, wrapped to at most three lines; **outlined to paths** so they render identically everywhere.
+- Links are quadratic curves trimmed to the node edge, with a polygon arrowhead. The polarity badge sits in a gap in the line, so it is truly transparent. A link bends to the other side, or deeper, to stay clear of nodes it does not join.
+- Latent nodes are placed in the clearest gap near the nodes they touch. Loop pills sit at the loop's centre, nudged clear of nodes and badges.
+- No decorative frame, tab bar, outer ring or identifiability badge. Identifiability stays in the JSON for the text, not the drawing.
+
+A key strip (`svg-key/`) shows exactly the symbols a figure uses; the Reading Legend in the preface explains them all once.
 
 ## Semantic rules
 
@@ -77,21 +86,23 @@ Each diagram is a `.json` file under `chapters/chNN/diagrams/graph/NN-slug.json`
 
 ```
 chapters/chNN/diagrams/
-├── graph/   NN-slug.json    ← source of truth (arc_engine data shape)
-├── mermaid/ NN-slug.mmd     ← lossy markdown render
-├── pen/     chNN-diagrams.pen   ← Pencil-rendered (one file per chapter)
-└── png/     NN-slug.png     ← exported from .pen for print
+├── graph/     <slug>.json   ← source of truth (arc_engine data shape)
+├── svg/       <name>.svg    ← the book figure (greyscale, generated)
+├── svg-key/   <name>.svg    ← the same with a key strip of the symbols it uses (generated)
+├── png/       <name>.png    ← the svg at 3x for layout programs (generated)
+└── model/     <slug>.json   ← precomputed geometry the website draws colour and interactive versions from (generated)
 ```
 
 ## Pipeline
 
 ```
-graph/*.json  ──┬──►  mermaid/*.mmd   (text fallback, GitHub-renderable)
-                ├──►  pen/*.pen       (high-fidelity visual)
-                └──►  arc_engine + React  (interactive web rendering)
-                              │
-                              └──►  png/*.png   (print export)
+graph/*.json ──► node _meta/tools/render-figures.mjs ──┬─► svg/  svg-key/  png/   (book)
+                                                        └─► model/*.json ──► website (static SVG, light/dark, interactive player)
 ```
+
+Run `node _meta/tools/render-figures.mjs` after editing any graph (setup once: `cd _meta/tools/figures && npm install`).
+`--check` fails if any committed output is stale; `_meta/tools/validate-graphs.py` checks the graphs themselves.
+The old `mermaid/` and `pen/` folders are legacy and no longer part of the pipeline.
 
 ## Reference files
 - `_meta/causal-diagram-research/arc_engine.jsx` — canonical renderer

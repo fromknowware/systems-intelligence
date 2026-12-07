@@ -1,0 +1,7 @@
+{
+  "name": "causal-figures",
+  "private": true,
+  "type": "module",
+  "description": "Layout and SVG assembler for the book's causal diagrams. Needs opentype.js only to measure and outline text.",
+  "dependencies": { "opentype.js": "^2.0.0" }
+}
