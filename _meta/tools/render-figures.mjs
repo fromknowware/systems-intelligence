@@ -45,7 +45,7 @@ for (const gf of graphs) {
   const m = buildModel(g), title = g.title || slug;
   const outs = [
     [join(dd, 'svg', `${name}.svg`), svg(m, { theme: 'mono', title }) + '\n'],
-    [join(dd, 'svg-key', `${name}.svg`), svg(m, { theme: 'mono', title, key: buildKey(m) }) + '\n'],
+    [join(dd, 'svg-key', `${name}.svg`), svg(m, { theme: 'mono', title, key: buildKey(m, { mono: true }) }) + '\n'],
     [join(dd, 'model', `${slug}.json`), JSON.stringify(m) + '\n'],
   ];
   for (const [f, text] of outs) {
